@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}درباره ما | جانبی پلاس (Janebi Plus){% endblock %}
+
+{% block content %}
+<!-- صحنه انیمیشن بزرگ و سه‌بعدی صفحه درباره ما -->
+<section class="jp-about-stage" aria-label="معرفی برند جانبی پلاس">
+    <div class="jp-stage-bg" aria-hidden="true">
+        <div class="jp-stage-grid"></div>
+        <div class="jp-stage-glow glow-a"></div>
+        <div class="jp-stage-glow glow-b"></div>
+    </div>
+
+    <div class="jp-stage-inner">
+        <div class="jp-stage-copy">
+            <span class="jp-hero-tag">
+                <span class="jp-dot"></span>
+                داستان و هویت جانبی پلاس
+            </span>
+            <h1>فراتر از یک فروشگاه؛ اکوسیستم هوشمند لوازم جانبی موبایل</h1>
+            <p>
+                جانبی پلاس (Janebi Plus) برای کسانی ساخته شده که به کیفیت ساخت، طراحی مینیمال و سازگاری دقیق اهمیت می‌دهند.
+                هدف ما حذف سردرگمی در خرید و ارائه تجربه‌ای سریع، شفاف و مدرن برای انتخاب قاب، گلس، شارژر سریع و لوازم صوتی است.
+            </p>
+            <div class="jp-hero-actions">
+                <a href="{% url 'catalog:product_list' %}" class="jp-btn-buy">ورود به فروشگاه</a>
+                <a href="{% url 'core:contact' %}" class="jp-btn-ghost">ارتباط با پشتیبانی</a>
+            </div>
+        </div>
+
+        <!-- المان انیمیشن بزرگ چندلایه (ژیرسکوپ سه‌بعدی + هسته JP+ + کارت‌های شناور) -->
+        <div class="jp-mega-scene" id="jp-mega-scene" aria-hidden="true">
+            <div class="jp-gyro-ring ring-1"></div>
+            <div class="jp-gyro-ring ring-2"></div>
+            <div class="jp-gyro-ring ring-3"></div>
+
+            <div class="jp-mega-pulse"></div>
+
+            <div class="jp-mega-core">
+                <span class="jp-mega-logo">JP<span>+</span></span>
+                <small>TECH ECOSYSTEM</small>
+            </div>
+
+            <!-- مدار و کارت‌های شناور اطراف هسته -->
+            <div class="jp-orbit-track track-a">
+                <div class="jp-sat-card sat-1">
+                    <strong>⚡ PD 65W</strong>
+                    <span>شارژ ایمن</span>
+                </div>
+            </div>
+
+            <div class="jp-orbit-track track-b">
+                <div class="jp-sat-card sat-2">
+                    <strong>🛡️ گلس و قاب</strong>
+                    <span>محافظت دقیق</span>
+                </div>
+            </div>
+
+            <div class="jp-sat-card sat-static-1">
+                <strong>🎧 صوتی</strong>
+                <span>BT 5.4</span>
+            </div>
+
+            <div class="jp-sat-card sat-static-2">
+                <strong>🚚 تحویل</strong>
+                <span>ارسال / حضوری</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- نوار ویژگی‌ها و ارزش‌های کلیدی -->
+<section class="section-block" aria-labelledby="values-title">
+    <div class="section-header">
+        <div>
+            <span class="product-meta">استانداردهای ما</span>
+            <h2 id="values-title">چرا جانبی پلاس؟</h2>
+        </div>
+    </div>
+
+    <div class="info-grid-3">
+        <article class="info-box jp-hover-card">
+            <div class="perk-icon" style="margin-bottom:0.85rem;">🎯</div>
+            <h3>انتخاب دقیق و کارشناسی</h3>
+            <p>محصولات بر اساس کیفیت ساخت، دوام روزمره و سازگاری واقعی با مدل‌های مختلف گوشی انتخاب و دسته‌بندی می‌شوند.</p>
+        </article>
+        <article class="info-box jp-hover-card">
+            <div class="perk-icon" style="margin-bottom:0.85rem;">📦</div>
+            <h3>شفافیت در قیمت و موجودی</h3>
+            <p>موجودی انبار و قیمت هر کالا به‌صورت لحظه‌ای مدیریت می‌شود تا خرید بدون خطا و با خیال راحت انجام شود.</p>
+        </article>
+        <article class="info-box jp-hover-card">
+            <div class="perk-icon" style="margin-bottom:0.85rem;">🚀</div>
+            <h3>تحویل سریع و منعطف</h3>
+            <p>هنگام ثبت سفارش می‌توانید بین ارسال به آدرس موردنظر یا تحویل حضوری مستقیم در فروشگاه انتخاب کنید.</p>
+        </article>
+    </div>
+</section>
+
+<!-- دعوت به اقدام پایانی -->
+<section class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <h2 style="font-size:1.15rem; margin-bottom:0.25rem;">سؤالی درباره سازگاری یا محصولات دارید؟</h2>
+        <p class="product-meta">تیم پشتیبانی ما آماده راهنمایی برای انتخاب بهترین لوازم جانبی متناسب با گوشی شماست.</p>
+    </div>
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">مشاهده محصولات</a>
+        <a href="{% url 'core:contact' %}" class="btn btn-outline">تماس با ما</a>
+    </div>
+</section>
+{% endblock %}

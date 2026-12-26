@@ -1,0 +1,49 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}مدیریت سفارش‌ها | جانبی پلاس{% endblock %}
+{% block page_title %}مدیریت سفارش‌ها{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="section-top">
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="شماره سفارش یا نام مشتری...">
+            <select name="status">
+                <option value="">همه وضعیت‌ها</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-primary">فیلتر</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>شماره سفارش</th>
+                    <th>مشتری</th>
+                    <th>مبلغ کل</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ ثبت</th>
+                    <th>جزئیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+                        <td>{{ order.total_amount|floatformat:0 }} تومان</td>
+                        <td><span class="status-pill">{{ order.get_status_display|default:order.status }}</span></td>
+                        <td>{{ order.created_at|date:"Y/m/d H:i" }}</td>
+                        <td><a href="{% url 'dashboard:order_detail' order.pk %}" class="btn-sm-outline">مشاهده و تغییر وضعیت</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" style="text-align:center;">سفارشی یافت نشد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

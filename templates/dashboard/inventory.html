@@ -1,0 +1,60 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}انبار و موجودی | جانبی پلاس{% endblock %}
+{% block page_title %}انبار و موجودی محصولات{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="section-top">
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="جستجوی نام محصول...">
+            <select name="filter">
+                <option value="">همه کالاها</option>
+                <option value="out" {% if filter_type == 'out' %}selected{% endif %}>ناموجود (۰)</option>
+                <option value="low" {% if filter_type == 'low' %}selected{% endif %}>رو به اتمام (۱ تا ۵)</option>
+                <option value="ok" {% if filter_type == 'ok' %}selected{% endif %}>موجودی کافی (بیش از ۵)</option>
+            </select>
+            <button type="submit" class="btn-primary">اعمال فیلتر</button>
+        </form>
+        <a href="{% url 'dashboard:products' %}" class="btn-sm-outline">→ مدیریت کامل محصولات</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>محصول</th>
+                    <th>دسته‌بندی</th>
+                    <th>وضعیت موجودی</th>
+                    <th>تغییر سریع موجودی</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category.name|default:'—' }}</td>
+                        <td>
+                            {% if product.stock <= 0 %}
+                                <span class="stock-low">ناموجود</span>
+                            {% elif product.stock <= 5 %}
+                                <span class="stock-low">کم ({{ product.stock }} عدد)</span>
+                            {% else %}
+                                <span class="status-pill">{{ product.stock }} عدد</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="{% url 'dashboard:inventory_update' product.pk %}" method="post" class="filter-bar">
+                                {% csrf_token %}
+                                <input type="number" name="stock" value="{{ product.stock }}" min="0" style="width: 90px;">
+                                <button type="submit" class="btn-sm-outline">ثبت</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" style="text-align:center;">محصولی یافت نشد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

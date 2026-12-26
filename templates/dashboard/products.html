@@ -1,0 +1,83 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}مدیریت محصولات | جانبی پلاس{% endblock %}
+{% block page_title %}مدیریت محصولات{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="section-top">
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="جستجوی نام محصول...">
+            <select name="category">
+                <option value="">همه دسته‌بندی‌ها</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="stock">
+                <option value="">همه موجودی‌ها</option>
+                <option value="in" {% if stock_filter == 'in' %}selected{% endif %}>موجود</option>
+                <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>موجودی کم (≤۵)</option>
+                <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>ناموجود</option>
+            </select>
+            <button type="submit" class="btn-primary">اعمال فیلتر</button>
+        </form>
+        <a href="{% url 'dashboard:product_add' %}" class="btn-primary">+ افزودن محصول</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>محصول</th>
+                    <th>دسته‌بندی</th>
+                    <th>قیمت</th>
+                    <th>موجودی</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category.name|default:'—' }}</td>
+                        <td>
+                            {% if product.discount_price %}
+                                <span>{{ product.discount_price|floatformat:0 }} تومان</span>
+                                <small style="text-decoration:line-through; color:var(--muted);">{{ product.price|floatformat:0 }}</small>
+                            {% else %}
+                                <span>{{ product.price|floatformat:0 }} تومان</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.stock <= 0 %}
+                                <span class="stock-low">ناموجود (۰)</span>
+                            {% elif product.stock <= 5 %}
+                                <span class="stock-low">{{ product.stock }} عدد</span>
+                            {% else %}
+                                <span>{{ product.stock }} عدد</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-pill">{% if product.is_active %}فعال{% else %}غیرفعال{% endif %}</span>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="{% url 'dashboard:product_edit' product.pk %}" class="btn-sm-outline">ویرایش</a>
+                            <form action="{% url 'dashboard:product_toggle' product.pk %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sm-outline">{% if product.is_active %}غیرفعال{% else %}فعال{% endif %}</button>
+                            </form>
+                            <form action="{% url 'dashboard:product_delete' product.pk %}" method="post" style="display:inline;" onsubmit="return confirm('حذف این محصول انجام شود؟');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sm-danger">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" style="text-align:center;">محصولی یافت نشد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

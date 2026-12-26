@@ -1,0 +1,73 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}مدیریت کاربران | جانبی پلاس{% endblock %}
+{% block page_title %}مدیریت کاربران{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="section-top">
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="نام کاربری، ایمیل یا نام...">
+            <select name="role">
+                <option value="">همه کاربران</option>
+                <option value="staff" {% if role_filter == 'staff' %}selected{% endif %}>ادمین‌ها (Staff)</option>
+                <option value="customer" {% if role_filter == 'customer' %}selected{% endif %}>مشتریان عادی</option>
+            </select>
+            <button type="submit" class="btn-primary">اعمال فیلتر</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>نام کاربری</th>
+                    <th>نام و نام خانوادگی</th>
+                    <th>ایمیل</th>
+                    <th>نقش</th>
+                    <th>وضعیت حساب</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.get_full_name|default:'—' }}</td>
+                        <td>{{ u.email|default:'—' }}</td>
+                        <td>
+                            {% if u.is_staff %}
+                                <span class="status-pill">ادمین</span>
+                            {% else %}
+                                <span>کاربر عادی</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="status-pill">فعال</span>
+                            {% else %}
+                                <span class="stock-low">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions-cell">
+                            {% if u != request.user %}
+                                <form action="{% url 'dashboard:user_toggle_active' u.pk %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-sm-outline">{% if u.is_active %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button>
+                                </form>
+                                <form action="{% url 'dashboard:user_toggle_staff' u.pk %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-sm-outline">{% if u.is_staff %}گرفتن ادمین{% else %}ادمین کردن{% endif %}</button>
+                                </form>
+                            {% else %}
+                                <small style="color:var(--muted);">حساب فعلی</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" style="text-align:center;">کاربری یافت نشد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

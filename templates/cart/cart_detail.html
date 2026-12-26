@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}سبد خرید | موبایل اکسسوری{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 1rem;">سبد خرید</h1>
+
+{% if cart_items %}
+<div class="card table-wrap" style="margin-bottom: 1.25rem;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>محصول</th>
+                <th>قیمت واحد</th>
+                <th>تعداد</th>
+                <th>جمع قلم</th>
+                <th>حذف</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in cart_items %}
+            <tr>
+                <td>
+                    <a href="{{ entry.product.get_absolute_url }}"><strong>{{ entry.product.name }}</strong></a>
+                    <div class="product-meta">کد: {{ entry.product.sku }}</div>
+                </td>
+                <td>{{ entry.unit_price|floatformat:0 }} تومان</td>
+                <td>
+                    <form action="{% url 'cart:cart_add' entry.product.id %}" method="post" style="display:flex; gap:0.4rem; align-items:center;">
+                        {% csrf_token %}
+                        {{ entry.update_form.quantity }}
+                        {{ entry.update_form.override_quantity }}
+                        <button type="submit" class="btn btn-outline btn-sm">بروزرسانی</button>
+                    </form>
+                </td>
+                <td><strong>{{ entry.line_total|floatformat:0 }} تومان</strong></td>
+                <td>
+                    <form action="{% url 'cart:cart_remove' entry.product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">حذف</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <span class="product-meta">جمع کل کالاها:</span>
+        <strong style="font-size: 1.25rem; margin-right: 0.4rem;">{{ subtotal|floatformat:0 }} تومان</strong>
+    </div>
+    <div style="display:flex; gap:0.75rem;">
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline">ادامه خرید</a>
+        <a href="{% url 'orders:order_create' %}" class="btn btn-primary">تکمیل و ثبت سفارش</a>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center;">
+    <p style="margin-bottom: 1rem;">سبد خرید شما در حال حاضر خالی است.</p>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">مشاهده محصولات فروشگاه</a>
+</div>
+{% endif %}
+{% endblock %}

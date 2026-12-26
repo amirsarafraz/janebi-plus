@@ -1,0 +1,48 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}جزئیات سفارش #{{ order.id }} | جانبی پلاس{% endblock %}
+{% block page_title %}جزئیات سفارش #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="panel-card" style="max-width: 820px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <a href="{% url 'dashboard:orders' %}" class="btn-sm-outline">→ بازگشت به لیست سفارش‌ها</a>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+        <div>
+            <p><strong>مشتری:</strong> {{ order.user.get_full_name|default:order.user.username }}</p>
+            <p><strong>مبلغ کل:</strong> {{ order.total_amount|floatformat:0 }} تومان</p>
+            <p><strong>وضعیت فعلی:</strong> <span class="status-pill">{{ order.get_status_display|default:order.status }}</span></p>
+        </div>
+        <form method="post" class="filter-bar">
+            {% csrf_token %}
+            {{ form.status }}
+            <button type="submit" class="btn-primary">ثبت وضعیت جدید</button>
+        </form>
+    </div>
+
+    <h3 style="margin-bottom:0.75rem;">اقلام سفارش</h3>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>محصول</th>
+                    <th>تعداد</th>
+                    <th>قیمت واحد</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.price|floatformat:0 }} تومان</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" style="text-align:center;">قلمی ثبت نشده است.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

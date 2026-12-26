@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}فروشگاه{% endif %} | موبایل اکسسوری{% endblock %}
+
+{% block content %}
+<div class="shop-layout">
+    <aside class="card">
+        <h3 style="margin-bottom: 1rem;">فیلتر محصولات</h3>
+        <form method="get">
+            <div class="form-group">
+                <label>عبارت جستجو</label>
+                <input type="text" name="q" value="{{ filters.q }}" placeholder="نام، برند یا کد کالا...">
+            </div>
+
+            <div class="form-group">
+                <label>برند / سازگاری</label>
+                <select name="brand">
+                    <option value="">همه برندها</option>
+                    {% for b in brands %}
+                        <option value="{{ b }}" {% if filters.brand == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>حداقل قیمت (تومان)</label>
+                <input type="number" name="min_price" value="{{ filters.min_price }}" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>حداکثر قیمت (تومان)</label>
+                <input type="number" name="max_price" value="{{ filters.max_price }}" min="0">
+            </div>
+
+            <div class="form-group">
+                <label style="display:flex; align-items:center; gap:0.45rem; font-weight:500;">
+                    <input type="checkbox" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %} style="width:auto;">
+                    فقط کالاهای موجود
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>مرتب‌سازی</label>
+                <select name="sort">
+                    <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>جدیدترین</option>
+                    <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>ارزان‌ترین</option>
+                    <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>گران‌ترین</option>
+                    <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>بر اساس نام</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">اعمال فیلتر</button>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-outline btn-block" style="margin-top:0.5rem;">پاک کردن فیلترها</a>
+        </form>
+    </aside>
+
+    <section>
+        <div class="section-header">
+            <h1>{% if selected_category %}{{ selected_category.name }}{% else %}همه محصولات{% endif %}</h1>
+            <span class="product-meta">{{ products|length }} محصول یافت شد</span>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+                {% include 'catalog/_product_card.html' with product=product %}
+            {% empty %}
+                <div class="card" style="grid-column: 1 / -1; text-align:center;">
+                    <p>محصولی با فیلترهای انتخابی یافت نشد.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

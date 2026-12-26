@@ -1,0 +1,135 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}داشبورد اصلی | پنل مدیریت جانبی پلاس{% endblock %}
+{% block page_title %}داشبورد اصلی مدیریت{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">کل محصولات</span>
+        <strong class="stat-value">{{ total_products }}</strong>
+        <small>موجود: {{ in_stock_products }} | ناموجود: {{ out_of_stock_products }}</small>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">کاربران ثبت‌نام‌شده</span>
+        <strong class="stat-value">{{ total_users }}</strong>
+        <small>حساب‌های فعال و ثبت‌شده</small>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">کل سفارش‌ها</span>
+        <strong class="stat-value">{{ total_orders }}</strong>
+        <small class="text-warning">در انتظار بررسی: {{ pending_orders }}</small>
+    </div>
+    <div class="stat-card primary">
+        <span class="stat-label">مجموع فروش</span>
+        <strong class="stat-value">{{ total_sales|floatformat:0 }} تومان</strong>
+        <small>امروز: {{ daily_sales|floatformat:0 }} | هفته: {{ weekly_sales|floatformat:0 }}</small>
+    </div>
+</section>
+
+<section class="charts-grid">
+    <div class="panel-card">
+        <h3>نمودار فروش ۷ روز اخیر</h3>
+        <canvas id="salesChart" height="120"></canvas>
+    </div>
+    <div class="panel-card">
+        <h3>پرفروش‌ترین دسته‌بندی‌ها</h3>
+        <canvas id="catChart" height="120"></canvas>
+    </div>
+</section>
+
+<section class="tables-grid">
+    <div class="panel-card">
+        <h3>آخرین سفارش‌های ثبت‌شده</h3>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>شماره</th>
+                        <th>مشتری</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+                            <td>{{ order.total_amount|floatformat:0 }} تومان</td>
+                            <td><span class="status-pill">{{ order.get_status_display|default:order.status }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" style="text-align:center;">هنوز سفارشی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <h3>محصولات دارای موجودی کم</h3>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>محصول</th>
+                        <th>موجودی</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in low_stock_products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td><span class="stock-low">{{ product.stock }} عدد</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" style="text-align:center;">موجودی همه محصولات نرمال است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{{ sales_labels|json_script:"sales-labels-data" }}
+{{ sales_values|json_script:"sales-values-data" }}
+{{ cat_labels|json_script:"cat-labels-data" }}
+{{ cat_values|json_script:"cat-values-data" }}
+
+<script>
+    const salesLabels = JSON.parse(document.getElementById('sales-labels-data').textContent);
+    const salesValues = JSON.parse(document.getElementById('sales-values-data').textContent);
+    const catLabels = JSON.parse(document.getElementById('cat-labels-data').textContent);
+    const catValues = JSON.parse(document.getElementById('cat-values-data').textContent);
+
+    new Chart(document.getElementById('salesChart'), {
+        type: 'line',
+        data: {
+            labels: salesLabels.length ? salesLabels : ['بدون داده'],
+            datasets: [{
+                label: 'فروش (تومان)',
+                data: salesValues.length ? salesValues : [0],
+                borderColor: '#2878FF',
+                backgroundColor: 'rgba(40, 120, 255, 0.12)',
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: {
+            labels: catLabels.length ? catLabels : ['بدون داده'],
+            datasets: [{
+                data: catValues.length ? catValues : [1],
+                backgroundColor: ['#2878FF', '#101827', '#38BDF8', '#6366F1', '#94A3B8']
+            }]
+        },
+        options: { responsive: true }
+    });
+</script>
+{% endblock %}

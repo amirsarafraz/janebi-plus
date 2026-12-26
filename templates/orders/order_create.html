@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}ثبت سفارش | موبایل اکسسوری{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 1rem;">تکمیل اطلاعات و ثبت سفارش</h1>
+
+<div class="checkout-layout">
+    <div class="card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>{{ form.full_name.label }}</label>
+                {{ form.full_name }}
+                {% for error in form.full_name.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label>{{ form.phone.label }}</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label>{{ form.email.label }}</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group radio-group">
+                <label>{{ form.delivery_method.label }}</label>
+                {{ form.delivery_method }}
+            </div>
+
+            <div id="shipping-address-fields">
+                <div class="form-group">
+                    <label>{{ form.city.label }}</label>
+                    {{ form.city }}
+                    {% for error in form.city.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label>{{ form.postal_code.label }}</label>
+                    {{ form.postal_code }}
+                </div>
+                <div class="form-group">
+                    <label>{{ form.address.label }}</label>
+                    {{ form.address }}
+                    {% for error in form.address.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div id="pickup-notice" class="alert alert-info" style="display:none; margin-bottom:1rem;">
+                تحویل حضوری در فروشگاه مرکزی (هزینه ارسال رایگان است).
+            </div>
+
+            <div class="form-group radio-group">
+                <label>{{ form.payment_method.label }}</label>
+                {{ form.payment_method }}
+            </div>
+
+            <div class="form-group">
+                <label>{{ form.notes.label }}</label>
+                {{ form.notes }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">ثبت نهایی سفارش</button>
+        </form>
+    </div>
+
+    <aside class="card">
+        <h3 style="margin-bottom: 1rem;">خلاصه سفارش</h3>
+        {% for entry in cart_items %}
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.55rem; font-size:0.92rem;">
+                <span>{{ entry.product.name }} × {{ entry.quantity }}</span>
+                <strong>{{ entry.line_total|floatformat:0 }} تومان</strong>
+            </div>
+        {% endfor %}
+        <hr style="border:none; border-top:1px solid var(--border); margin: 0.9rem 0;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.45rem;">
+            <span>جمع کالاها</span>
+            <strong>{{ subtotal|floatformat:0 }} تومان</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.45rem;">
+            <span>هزینه ارسال</span>
+            <strong id="delivery-fee-display" data-shipping-fee="{{ shipping_preview|floatformat:0 }}">
+                {% if shipping_preview == 0 %}رایگان{% else %}{{ shipping_preview|floatformat:0 }} تومان{% endif %}
+            </strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:1.1rem; margin-top:0.75rem;">
+            <strong>مبلغ قابل پرداخت</strong>
+            <strong id="grand-total-display" data-subtotal="{{ subtotal|floatformat:0 }}">
+                {{ subtotal|add:shipping_preview|floatformat:0 }} تومان
+            </strong>
+        </div>
+        <p class="product-meta" style="margin-top:0.7rem;">
+            ارسال رایگان برای سفارش‌های بالای {{ free_shipping_threshold|floatformat:0 }} تومان.
+        </p>
+    </aside>
+</div>
+{% endblock %}

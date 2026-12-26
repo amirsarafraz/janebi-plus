@@ -1,0 +1,64 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}پیام‌های ارتباط با ما | جانبی پلاس{% endblock %}
+{% block page_title %}پیام‌های ارتباط با ما{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="section-top">
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="نام، تماس، موضوع یا متن پیام...">
+            <select name="read">
+                <option value="">همه پیام‌ها</option>
+                <option value="unread" {% if read_filter == 'unread' %}selected{% endif %}>خوانده‌نشده</option>
+                <option value="read" {% if read_filter == 'read' %}selected{% endif %}>خوانده‌شده</option>
+            </select>
+            <button type="submit" class="btn-primary">اعمال فیلتر</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>فرستنده</th>
+                    <th>راه ارتباطی</th>
+                    <th>موضوع</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for msg in contact_messages %}
+                    <tr>
+                        <td><strong>{{ msg.full_name }}</strong></td>
+                        <td>{{ msg.email_or_phone }}</td>
+                        <td>{{ msg.subject|default:'بدون موضوع' }}</td>
+                        <td>
+                            {% if msg.is_read %}
+                                <span class="status-pill">خوانده‌شده</span>
+                            {% else %}
+                                <span class="stock-low">جدید</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ msg.created_at|date:'Y/m/d H:i' }}</td>
+                        <td class="actions-cell">
+                            <a href="{% url 'dashboard:contact_message_detail' msg.pk %}" class="btn-sm-outline">مشاهده</a>
+                            <form action="{% url 'dashboard:contact_message_toggle_read' msg.pk %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sm-outline">{% if msg.is_read %}علامت‌گذاری خوانده‌نشده{% else %}خوانده شد{% endif %}</button>
+                            </form>
+                            <form action="{% url 'dashboard:contact_message_delete' msg.pk %}" method="post" style="display:inline;" onsubmit="return confirm('حذف این پیام انجام شود؟');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sm-danger">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" style="text-align:center;">پیامی ثبت نشده است.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

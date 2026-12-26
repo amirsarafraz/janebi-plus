@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+{% block title %}جانبی پلاس | فروشگاه لوازم جانبی موبایل{% endblock %}
+
+{% block content %}
+<!-- ۱. بخش Hero متحرک - محصولات سه‌بعدی شناور -->
+<section class="jp-hero" aria-label="معرفی جانبی پلاس">
+    <div class="jp-hero-glow" aria-hidden="true"></div>
+
+    <div class="jp-hero-grid">
+        <div class="jp-hero-content">
+            <span class="jp-hero-tag">
+                <span class="jp-dot" aria-hidden="true"></span>
+                جانبی پلاس • Janebi Plus
+            </span>
+
+            {% with first_banner=banners.first %}
+                {% if first_banner %}
+                    <h1>{{ first_banner.title }}</h1>
+                    {% if first_banner.subtitle %}
+                        <p>{{ first_banner.subtitle }}</p>
+                    {% else %}
+                        <p>مجموعه‌ای منتخب از قاب، گلس، شارژر سریع، پاوربانک و ایرباد با طراحی مدرن، موجودی لحظه‌ای و امکان ارسال به آدرس یا تحویل حضوری.</p>
+                    {% endif %}
+                    <div class="jp-hero-actions">
+                        <a href="{{ first_banner.link_url|default:'/shop/' }}" class="jp-btn-buy">مشاهده محصولات</a>
+                        <a href="#home-about" class="jp-btn-ghost">درباره ما</a>
+                    </div>
+                {% else %}
+                    <h1>لوازم جانبی هوشمند، سریع و هماهنگ با گوشی شما</h1>
+                    <p>کیفیت ساخت بالا، سازگاری دقیق و خرید آسان با ارسال به سراسر کشور یا تحویل حضوری در فروشگاه جانبی پلاس.</p>
+                    <div class="jp-hero-actions">
+                        <a href="{% url 'catalog:product_list' %}" class="jp-btn-buy">خرید محصولات</a>
+                        <a href="#home-about" class="jp-btn-ghost">درباره ما</a>
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="jp-hero-stats">
+                <div>
+                    <strong>ارسال سریع</strong>
+                    <span>به سراسر کشور</span>
+                </div>
+                <div>
+                    <strong>تحویل حضوری</strong>
+                    <span>دریافت در فروشگاه</span>
+                </div>
+                <div>
+                    <strong>پشتیبانی فنی</strong>
+                    <span>راهنمای سازگاری</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="jp-hero-visual" aria-hidden="true">
+            <div class="jp-ring jp-ring-outer"></div>
+            <div class="jp-ring jp-ring-inner"></div>
+
+            <span class="jp-spark spark-1"></span>
+            <span class="jp-spark spark-2"></span>
+            <span class="jp-spark spark-3"></span>
+            <span class="jp-chip-badge chip-pd">PD 65W</span>
+            <span class="jp-chip-badge chip-bt">BT 5.4</span>
+
+            <div class="jp-float-item item-phone">
+                <div class="jp-3d-phone">
+                    <div class="jp-3d-phone-screen">
+                        <span class="jp-3d-pill"></span>
+                        <span class="jp-3d-widget">JP+</span>
+                    </div>
+                </div>
+                <small>گوشی و قاب</small>
+            </div>
+
+            <div class="jp-float-item item-earbuds">
+                <div class="jp-3d-case">
+                    <span class="jp-3d-led"></span>
+                    <span class="jp-3d-bud"></span>
+                </div>
+                <small>هندزفری</small>
+            </div>
+
+            <div class="jp-float-item item-charger">
+                <div class="jp-3d-charger">
+                    <span class="jp-3d-prong"></span>
+                    <span class="jp-3d-port">USB-C</span>
+                </div>
+                <small>شارژر سریع</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ۲. دسته‌بندی‌ها -->
+<section class="section-block" aria-labelledby="cat-title">
+    <div class="section-header">
+        <div>
+            <span class="product-meta">دسترسی سریع</span>
+            <h2 id="cat-title">دسته‌بندی محصولات</h2>
+        </div>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline btn-sm">همه دسته‌ها</a>
+    </div>
+
+    <div class="jp-cat-grid">
+        {% for cat in categories %}
+            <a href="{{ cat.get_absolute_url }}" class="jp-cat-card">
+                <div class="jp-cat-visual">
+                    {% if cat.image %}
+                        <img src="{{ cat.image.url }}" alt="{{ cat.name }}">
+                    {% else %}
+                        <span class="jp-cat-badge">
+                            {% if 'قاب' in cat.name or 'کاور' in cat.name %}🛡️
+                            {% elif 'گلس' in cat.name or 'محافظ' in cat.name %}✨
+                            {% elif 'شارژر' in cat.name or 'کابل' in cat.name %}⚡
+                            {% elif 'پاوربانک' in cat.name %}🔋
+                            {% elif 'هندزفری' in cat.name or 'ایرباد' in cat.name %}🎧
+                            {% else %}📱{% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="jp-cat-body">
+                    <strong>{{ cat.name }}</strong>
+                    {% if cat.description %}
+                        <p>{{ cat.description|truncatechars:48 }}</p>
+                    {% elif 'گوشی' in cat.name or 'موبایل' in cat.name %}
+                        <p>گوشی‌های هوشمند و مدل‌های پرطرفدار</p>
+                    {% else %}
+                        <p>مشاهده محصولات دسته‌بندی {{ cat.name }}</p>
+                    {% endif %}
+                    <span class="jp-cat-link">مشاهده کالاها ←</span>
+                </div>
+            </a>
+        {% empty %}
+            <div class="card" style="grid-column:1/-1; text-align:center;">
+                <p class="product-meta">دسته‌بندی فعالی ثبت نشده است.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ۳. همه محصولات دارای بج در یک بخش واحد -->
+{% if badge_products %}
+<section id="badge-products" class="section-block" aria-labelledby="badge-title">
+    <div class="section-header">
+        <div>
+            <span class="product-meta">منتخب و برچسب‌دار</span>
+            <h2 id="badge-title">محصولات ویژه و دارای بج</h2>
+        </div>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline btn-sm">مشاهده همه</a>
+    </div>
+    <div class="product-grid">
+        {% for product in badge_products %}
+            {% include 'catalog/_product_card.html' with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ۴. بنر تبلیغاتی کمپین -->
+<section class="section-block">
+    <div class="promo-banner">
+        <div>
+            <span class="badge badge-primary" style="background:rgba(255,255,255,0.16); color:#FFFFFF; margin-bottom:0.5rem;">پیشنهاد جانبی پلاس</span>
+            <h3>ست شارژ سریع، کابل مقاوم و محافظ صفحه</h3>
+            <p>موجودی لحظه‌ای انبار، قیمت شفاف و انتخاب بین ارسال به آدرس یا تحویل حضوری.</p>
+        </div>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-primary" style="background:#FFFFFF; color:var(--secondary); box-shadow:none;">مشاهده پیشنهادها</a>
+    </div>
+</section>
+
+<!-- ۵. مزایای خرید -->
+<section class="perks-grid" aria-label="مزایای خرید">
+    <div class="perk-card">
+        <div class="perk-icon">⚡</div>
+        <div>
+            <strong>ارسال سریع</strong>
+            <span>پردازش و ارسال منظم سفارش‌ها</span>
+        </div>
+    </div>
+    <div class="perk-card">
+        <div class="perk-icon">🏪</div>
+        <div>
+            <strong>تحویل حضوری</strong>
+            <span>دریافت مستقیم بدون هزینه ارسال</span>
+        </div>
+    </div>
+    <div class="perk-card">
+        <div class="perk-icon">📦</div>
+        <div>
+            <strong>مدیریت دقیق موجودی</strong>
+            <span>کنترل موجودی هنگام ثبت سفارش</span>
+        </div>
+    </div>
+    <div class="perk-card">
+        <div class="perk-icon">🛡️</div>
+        <div>
+            <strong>پشتیبانی و پیگیری</strong>
+            <span>مشاهده وضعیت سفارش در پنل کاربری</span>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+<!-- ۸. بخش درباره ما -->
+<section id="home-about" class="section-block" aria-labelledby="about-heading">
+    <div class="jp-about-card">
+        <div class="jp-about-grid">
+            <div class="jp-about-content">
+                <div class="jp-about-top-bar">
+                    <span class="badge badge-primary">درباره جانبی پلاس</span>
+                    <a href="{% url 'core:about' %}" class="btn btn-outline btn-sm">صفحه اختصاصی درباره ما</a>
+                </div>
+
+                <h2 id="about-heading">طراحی دقیق برای تجربه روزمره گوشی‌های هوشمند</h2>
+                <p>
+                    جانبی پلاس (Janebi Plus) با تمرکز بر کیفیت ساخت، سازگاری واقعی و خرید سریع شکل گرفته است؛
+                    جایی که انتخاب قاب، گلس، شارژر سریع، پاوربانک و لوازم صوتی به جای اتلاف وقت، ساده و مطمئن انجام می‌شود.
+                </p>
+
+                <div class="jp-about-highlights">
+                    <div class="jp-highlight-item">
+                        <strong>انتخاب هدفمند</strong>
+                        <span>تمرکز روی کالاهای کاربردی و بادوام</span>
+                    </div>
+                    <div class="jp-highlight-item">
+                        <strong>تحویل منعطف</strong>
+                        <span>ارسال به آدرس یا تحویل حضوری</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="jp-about-motion" aria-hidden="true">
+                <div class="jp-orbit-pulse"></div>
+                <div class="jp-orbit-ring"></div>
+
+                <div class="jp-orbit-core">
+                    <span class="jp-core-logo">JP+</span>
+                    <small>اکوسیستم جانبی</small>
+                </div>
+
+                <div class="jp-orbit-node node-top">
+                    <span class="jp-node-dot"></span>
+                    <span>کیفیت و دوام</span>
+                </div>
+
+                <div class="jp-orbit-node node-right">
+                    <span class="jp-node-dot"></span>
+                    <span>سازگاری دقیق</span>
+                </div>
+
+                <div class="jp-orbit-node node-left">
+                    <span class="jp-node-dot"></span>
+                    <span>تحویل سریع</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-grid-3" style="margin-top: 1.15rem; margin-bottom: 0;">
+        <article class="info-box">
+            <h3>تنوع کاربردی کالاها</h3>
+            <p>دسته‌بندی منظم برای دسترسی سریع به لوازم محافظتی، شارژ و صوتی موبایل.</p>
+        </article>
+        <article class="info-box">
+            <h3>دو روش تحویل منعطف</h3>
+            <p>امکان انتخاب ارسال به آدرس یا تحویل حضوری متناسب با شرایط خریدار.</p>
+        </article>
+        <article class="info-box">
+            <h3>مدیریت دقیق سفارش</h3>
+            <p>ثبت سفارش، کنترل موجودی انبار و پیگیری وضعیت سفارش در حساب کاربری.</p>
+        </article>
+    </div>
+</section>
+
+<!-- ۹. تماس با ما -->
+<section id="home-contact">
+    <div class="section-header">
+        <div>
+            <span class="product-meta">ارتباط با ما</span>
+            <h2>تماس با جانبی پلاس</h2>
+        </div>
+        <a href="{% url 'core:contact' %}" class="btn btn-primary btn-sm">فرم ارسال پیام</a>
+    </div>
+    <div class="card">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+            <div class="contact-info-item">
+                <span>شماره تماس</span>
+                <strong>۰۲۱-۱۲۳۴۵۶۷۸</strong>
+            </div>
+            <div class="contact-info-item">
+                <span>ایمیل</span>
+                <strong>support@janebiplus.example</strong>
+            </div>
+            <div class="contact-info-item">
+                <span>آدرس تحویل حضوری</span>
+                <strong>تهران، خیابان جمهوری، مرکز خرید موبایل</strong>
+            </div>
+            <div class="contact-info-item">
+                <span>ساعات پاسخگویی</span>
+                <strong>شنبه تا پنجشنبه، ۹ تا ۱۹</strong>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

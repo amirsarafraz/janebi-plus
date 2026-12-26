@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}پروفایل کاربری | موبایل اکسسوری{% endblock %}
+
+{% block content %}
+<div class="checkout-layout">
+    <div class="card">
+        <h1 style="margin-bottom: 1rem;">ویرایش پروفایل</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in user_form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            {% for field in profile_form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="section-header">
+            <h3>آخرین سفارش‌ها</h3>
+            <a href="{% url 'orders:order_history' %}" class="btn btn-outline btn-sm">همه</a>
+        </div>
+        {% for order in recent_orders %}
+            <div style="display:flex; justify-content:space-between; padding:0.55rem 0; border-bottom:1px solid var(--border);">
+                <a href="{% url 'orders:order_detail' order.order_number %}"><strong>{{ order.order_number }}</strong></a>
+                <span class="badge badge-primary">{{ order.get_status_display }}</span>
+            </div>
+        {% empty %}
+            <p class="product-meta">هنوز سفارشی ثبت نشده است.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}گزارش‌ها و آمار | جانبی پلاس{% endblock %}
+{% block page_title %}گزارش‌ها و آمار فروش{% endblock %}
+
+{% block content %}
+<div class="panel-card" style="margin-bottom: 1.25rem;">
+    <div class="section-top" style="margin-bottom: 0;">
+        <form method="get" class="filter-bar">
+            <select name="period" onchange="this.form.submit()">
+                <option value="today" {% if period == 'today' %}selected{% endif %}>امروز</option>
+                <option value="7" {% if period == '7' %}selected{% endif %}>۷ روز اخیر</option>
+                <option value="30" {% if period == '30' %}selected{% endif %}>۳۰ روز اخیر</option>
+                <option value="all" {% if period == 'all' %}selected{% endif %}>همه زمان‌ها</option>
+            </select>
+            <button type="submit" class="btn-primary">به‌روزرسانی</button>
+        </form>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card primary">
+        <span class="stat-label">مجموع فروش در بازه انتخابی</span>
+        <strong class="stat-value">{{ total_revenue|floatformat:0 }} تومان</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">تعداد سفارش‌های معتبر</span>
+        <strong class="stat-value">{{ orders_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">میانگین مبلغ هر سفارش</span>
+        <strong class="stat-value">{{ avg_order_value|floatformat:0 }} تومان</strong>
+    </div>
+</section>
+
+<section class="tables-grid">
+    <div class="panel-card">
+        <h3>پرفروش‌ترین محصولات</h3>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>نام محصول</th>
+                        <th>تعداد فروش</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in top_products %}
+                        <tr>
+                            <td><strong>{{ item.product__name|default:'—' }}</strong></td>
+                            <td><span class="status-pill">{{ item.total_qty }} عدد</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" style="text-align:center;">داده‌ای برای این بازه ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <h3>پرفروش‌ترین دسته‌بندی‌ها</h3>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>دسته‌بندی</th>
+                        <th>تعداد فروش</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in top_categories %}
+                        <tr>
+                            <td><strong>{{ cat.product__category__name|default:'سایر' }}</strong></td>
+                            <td>{{ cat.total_qty }} عدد</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" style="text-align:center;">داده‌ای برای این بازه ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div class="panel-card">
+    <h3>تفکیک کل سفارش‌ها بر اساس وضعیت</h3>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>وضعیت</th>
+                    <th>تعداد سفارش</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in status_summary %}
+                    <tr>
+                        <td><span class="status-pill">{{ s.status }}</span></td>
+                        <td>{{ s.count }} سفارش</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" style="text-align:center;">سفارشی ثبت نشده است.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

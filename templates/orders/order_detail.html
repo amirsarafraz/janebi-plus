@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}جزئیات سفارش {{ order.order_number }} | موبایل اکسسوری{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="section-header">
+        <h1>سفارش {{ order.order_number }}</h1>
+        <span class="badge badge-primary">{{ order.get_status_display }}</span>
+    </div>
+    <p><strong>تحویل‌گیرنده:</strong> {{ order.full_name }} ({{ order.phone }})</p>
+    <p><strong>روش تحویل:</strong> {{ order.get_delivery_method_display }}</p>
+    {% if order.delivery_method == 'shipping' %}
+        <p><strong>آدرس:</strong> {{ order.city }} - {{ order.address }} {% if order.postal_code %}(کد پستی: {{ order.postal_code }}){% endif %}</p>
+    {% endif %}
+    <p><strong>وضعیت پرداخت:</strong> {{ order.get_payment_status_display }}</p>
+</div>
+
+<div class="card table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>نام محصول</th>
+                <th>کد</th>
+                <th>قیمت واحد</th>
+                <th>تعداد</th>
+                <th>جمع</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.sku }}</td>
+                <td>{{ item.unit_price|floatformat:0 }} تومان</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.line_total|floatformat:0 }} تومان</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="margin-top: 1rem; text-align:left;">
+        <p>هزینه ارسال: <strong>{% if order.delivery_fee == 0 %}رایگان{% else %}{{ order.delivery_fee|floatformat:0 }} تومان{% endif %}</strong></p>
+        <p style="font-size:1.15rem;">جمع کل: <strong>{{ order.total_amount|floatformat:0 }} تومان</strong></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}تاریخچه سفارش‌ها | موبایل اکسسوری{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 1rem;">تاریخچه سفارش‌های من</h1>
+<div class="card table-wrap">
+    {% if orders %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>شماره سفارش</th>
+                <th>تاریخ</th>
+                <th>روش تحویل</th>
+                <th>مبلغ نهایی</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>{{ order.created_at|date:"Y/m/d H:i" }}</td>
+                <td>{{ order.get_delivery_method_display }}</td>
+                <td>{{ order.total_amount|floatformat:0 }} تومان</td>
+                <td><span class="badge badge-primary">{{ order.get_status_display }}</span></td>
+                <td><a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline btn-sm">جزئیات</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="text-align:center;">هنوز سفارشی ثبت نکرده‌اید.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}ارسال و تحویل | جانبی پلاس{% endblock %}
+{% block page_title %}مدیریت ارسال و تحویل سفارش‌ها{% endblock %}
+
+{% block content %}
+<div class="panel-card">
+    <div class="section-top">
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="شماره سفارش یا نام مشتری...">
+            <select name="status" onchange="this.form.submit()">
+                <option value="">همه وضعیت‌های ارسال</option>
+                {% for key, label in status_choices %}
+                    {% if key != 'cancelled' %}
+                        <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-primary">اعمال فیلتر</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>شماره سفارش</th>
+                    <th>مشتری</th>
+                    <th>مبلغ کل</th>
+                    <th>تاریخ ثبت</th>
+                    <th>وضعیت فعلی</th>
+                    <th>تغییر سریع وضعیت</th>
+                    <th>جزئیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+                        <td>{{ order.total_amount|floatformat:0 }} تومان</td>
+                        <td>{{ order.created_at|date:'Y/m/d H:i' }}</td>
+                        <td><span class="status-pill">{{ order.get_status_display|default:order.status }}</span></td>
+                        <td>
+                            <form action="{% url 'dashboard:shipping_update' order.pk %}" method="post" style="display:flex; gap:0.4rem; align-items:center;">
+                                {% csrf_token %}
+                                <select name="status" style="padding:0.25rem 0.4rem; font-size:0.85rem;">
+                                    {% for key, label in status_choices %}
+                                        <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn-sm-outline">ذخیره</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn-sm-outline">مشاهده</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" style="text-align:center;">سفارشی برای نمایش وجود ندارد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

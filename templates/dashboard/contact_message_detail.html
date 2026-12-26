@@ -1,0 +1,25 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}مشاهده پیام | جانبی پلاس{% endblock %}
+{% block page_title %}جزئیات پیام{% endblock %}
+
+{% block content %}
+<div class="panel-card" style="max-width: 720px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+        <a href="{% url 'dashboard:contact_messages' %}" class="btn-sm-outline">→ بازگشت به لیست پیام‌ها</a>
+        <form action="{% url 'dashboard:contact_message_delete' msg.pk %}" method="post" onsubmit="return confirm('این پیام حذف شود؟');">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm-danger">حذف پیام</button>
+        </form>
+    </div>
+
+    <div style="line-height: 2;">
+        <p><strong>فرستنده:</strong> {{ msg.full_name }}</p>
+        <p><strong>ایمیل / شماره تماس:</strong> {{ msg.email_or_phone }}</p>
+        <p><strong>موضوع:</strong> {{ msg.subject|default:'بدون موضوع' }}</p>
+        <p><strong>تاریخ ارسال:</strong> {{ msg.created_at|date:'Y/m/d H:i' }}</p>
+        <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border, #e5e7eb);">
+        <p><strong>متن پیام:</strong></p>
+        <div style="white-space: pre-line; padding: 0.75rem; border-radius: 8px; background: rgba(0,0,0,0.03);">{{ msg.message }}</div>
+    </div>
+</div>
+{% endblock %}

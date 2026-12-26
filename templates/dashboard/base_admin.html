@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}پنل مدیریت | جانبی پلاس{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('jp-theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-brand">
+                <span class="jp-mark">JP<span>+</span></span>
+                <div>
+                    <strong>جانبی پلاس</strong>
+                    <small>پنل مدیریت اختصاصی</small>
+                </div>
+            </div>
+
+            <nav class="admin-nav">
+                <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.view_name == 'dashboard:home' %}active{% endif %}">📊 داشبورد اصلی</a>
+                <a href="{% url 'dashboard:products' %}" class="{% if 'product' in request.resolver_match.view_name %}active{% endif %}">📦 مدیریت محصولات</a>
+                <a href="{% url 'dashboard:categories' %}" class="{% if 'category' in request.resolver_match.view_name %}active{% endif %}">🗂️ دسته‌بندی‌ها</a>
+                
+                <a href="{% url 'dashboard:orders' %}" class="{% if 'order' in request.resolver_match.view_name %}active{% endif %}">🛒 مدیریت سفارش‌ها</a>
+                <a href="{% url 'dashboard:inventory' %}" class="{% if 'inventory' in request.resolver_match.view_name %}active{% endif %}">🏬 انبار و موجودی</a>
+                <a href="{% url 'dashboard:users' %}" class="{% if 'user' in request.resolver_match.view_name %}active{% endif %}">👥 مدیریت کاربران</a>
+                
+                <a href="{% url 'dashboard:reports' %}" class="{% if 'report' in request.resolver_match.view_name %}active{% endif %}">📈 گزارش‌ها و آمار</a>
+                <a href="{% url 'dashboard:contact_messages' %}" class="{% if 'contact_message' in request.resolver_match.view_name %}active{% endif %}">✉️ پیام‌های ارتباط با ما</a>
+                <a href="{% url 'dashboard:shipping' %}" class="{% if 'shipping' in request.resolver_match.view_name %}active{% endif %}">🚚 ارسال و تحویل</a>
+                
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <a href="{% url 'core:home' %}" class="btn-site-link">🌐 مشاهده فروشگاه</a>
+                <form action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">خروج از حساب</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header-right">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle">☰</button>
+                    <h1>{% block page_title %}داشبورد اصلی{% endblock %}</h1>
+                </div>
+                <div class="admin-header-actions">
+                    <button type="button" id="adminThemeToggle" class="admin-theme-btn" aria-label="تغییر تم روشن و تیره" title="تغییر تم">
+                        🌙
+                    </button>
+                    <div class="admin-user-pill">
+                        <span>👤 {{ request.user.get_full_name|default:request.user.username }}</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                {% if messages %}
+                    <div class="admin-messages">
+                        {% for message in messages %}
+                            <div class="admin-alert {{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+            document.getElementById('adminSidebar').classList.toggle('open');
+        });
+
+        (function () {
+            const toggleBtn = document.getElementById('adminThemeToggle');
+            const root = document.documentElement;
+
+            function syncIcon() {
+                if (!toggleBtn) return;
+                toggleBtn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+            }
+
+            syncIcon();
+
+            toggleBtn?.addEventListener('click', () => {
+                const isDark = root.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    root.removeAttribute('data-theme');
+                    localStorage.setItem('jp-theme', 'light');
+                } else {
+                    root.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('jp-theme', 'dark');
+                }
+                syncIcon();
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}تماس با ما | فروشگاه لوازم جانبی موبایل{% endblock %}
+
+{% block content %}
+<div class="checkout-layout">
+    <div class="card">
+        <h1 style="margin-bottom: 1rem;">ارسال پیام به پشتیبانی</h1>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">ارسال پیام</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom: 0.8rem;">اطلاعات تماس</h2>
+        <p class="form-group"><strong>تلفن:</strong> ۰۲۱-۱۲۳۴۵۶۷۸</p>
+        <p class="form-group"><strong>ایمیل:</strong> support@mobile-accessory.example</p>
+        <p class="form-group"><strong>آدرس فروشگاه:</strong> تهران، خیابان جمهوری، مرکز خرید موبایل، طبقه همکف، واحد ۱۲</p>
+        <p class="product-meta">ساعات پاسخگویی و تحویل حضوری: شنبه تا پنجشنبه، ۹:۰۰ تا ۱۹:۰۰</p>
+    </div>
+</div>
+{% endblock %}
