@@ -105,3 +105,11 @@ LOGIN_REDIRECT_URL = 'catalog:product_list'
 LOGOUT_REDIRECT_URL = 'core:home'
 
 CART_SESSION_ID = 'mobile_accessory_cart'
+PAYMENT_MERCHANT_ID = os.environ.get('PAYMENT_MERCHANT_ID', '')
+PAYMENT_REQUEST_URL = os.environ.get('PAYMENT_REQUEST_URL', '')
+PAYMENT_VERIFY_URL = os.environ.get('PAYMENT_VERIFY_URL', '')
+PAYMENT_AMOUNT_MULTIPLIER = int(os.environ.get('PAYMENT_AMOUNT_MULTIPLIER', '1'))
+PAYMENT_CALLBACK_URL = os.environ.get(
+    'PAYMENT_CALLBACK_URL',
+    'https://amirabbassarafraz.pythonanywhere.com/orders/payment/verify/'
+)

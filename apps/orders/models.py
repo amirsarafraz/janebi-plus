@@ -72,10 +72,15 @@ class Order(models.Model):
         default=PaymentStatus.UNPAID,
         verbose_name='وضعیت پرداخت'
     )
+    gateway_authority = models.CharField(
+        max_length=120,
+        blank=True,
+        verbose_name='شناسه موقت تراکنش درگاه'
+    )
     gateway_reference = models.CharField(
         max_length=120,
         blank=True,
-        verbose_name='کد پیگیری درگاه (آینده)'
+        verbose_name='کد پیگیری درگاه'
     )
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ ثبت سفارش')
@@ -91,6 +96,9 @@ class Order(models.Model):
         self.subtotal_amount = subtotal
         self.total_amount = subtotal + self.delivery_fee
         self.save(update_fields=['subtotal_amount', 'total_amount', 'updated_at'])
+
+    def amount_for_gateway(self, multiplier: int = 1) -> int:
+        return int(self.total_amount * Decimal(multiplier))
 
     def __str__(self):
         return f'سفارش {self.order_number} - {self.full_name}'
