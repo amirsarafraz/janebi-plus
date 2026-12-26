@@ -11,6 +11,10 @@ class CustomLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
 
+    def form_invalid(self, form):
+        form.add_error(None, 'نام کاربری یا گذرواژه اشتباه است.')
+        return super().form_invalid(form)
+
     def get_success_url(self):
         redirect_to = self.get_redirect_url()
         if redirect_to:
